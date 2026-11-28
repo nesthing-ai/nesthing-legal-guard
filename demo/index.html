@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nesthing Legal Guard — Zero-Upload SG/MY PDPA Redactor & Private Legal AI Deployment</title>
+  <meta name="description" content="100% browser-local, zero-upload reversible PII redactor for Singapore NRIC/FIN, Malaysia MyKad, and SG ACRA UEN — plus private single-tenant HITL lawyer approval deployment for SG/MY law firms." />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-muted: #F4F1EA;
+      --ink: #141413;
+      --ink-muted: #5C5B57;
+      --border: #E6E2DA;
+      --accent: #0F5132;
+      --accent-soft: #E8F5EE;
+      --warn: #9A3412;
+      --warn-soft: #FFF7ED;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(250, 249, 246, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-zero {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #C6E7D4;
+    }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 14px; }
+    .nav-links a { text-decoration: none; color: var(--ink-muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--ink); color: #FFF; }
+    .btn-primary:hover { background: #2A2A28; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--surface-muted); }
+    .btn-green { background: var(--accent); color: #FFF; }
+    .btn-green:hover { background: #0B3D26; }
+
+    /* Hero */
+    .hero { padding: 56px 0 36px; text-align: center; }
+    .hero h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(32px, 4.5vw, 50px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 16px auto 16px;
+      max-width: 820px;
+    }
+    .hero p {
+      font-size: 17px;
+      color: var(--ink-muted);
+      max-width: 680px;
+      margin: 0 auto 24px;
+    }
+
+    /* Playground Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(20, 20, 19, 0.03);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .input-inline {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--ink);
+      min-width: 240px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label.field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      background: var(--bg);
+      color: var(--ink);
+      resize: vertical;
+    }
+    textarea:focus, input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* Metrics strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+    @media (max-width: 720px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .metric-box .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
+    .metric-box .v { font-size: 18px; font-weight: 700; margin-top: 4px; font-family: ui-monospace, monospace; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #FED7AA;
+    }
+    .pill-ok {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #C6E7D4;
+    }
+    .receipt {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #141413;
+      color: #E5E5E0;
+      border-radius: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+
+    /* Comparison & Conversion Funnel (SearchAnything /custom pattern) */
+    section.funnel { padding: 64px 0; }
+    .funnel-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 36px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .funnel-grid { grid-template-columns: 1fr; } }
+    .funnel h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(28px, 3.4vw, 38px);
+      font-weight: 500;
+      line-height: 1.2;
+      margin: 0 0 18px;
+    }
+    .checklist { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 12px; }
+    .checklist li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+    .checklist .tick { color: var(--accent); font-weight: 800; }
+    .note-banner {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea.sm {
+      width: 100%;
+      min-height: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="https://nesthing.com">
+        <span>Nesthing</span>
+        <span class="badge-zero">● 0 Bytes Uploaded · Runs 100% in Browser</span>
+      </a>
+      <div class="nav-links">
+        <a href="#playground">PDPA Redactor</a>
+        <a href="#private-deployment">Pricing &amp; Deployment</a>
+        <a href="https://github.com/nesthing-ai/nesthing-legal-guard" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:help@nesthing.com" class="btn btn-primary">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <span class="badge-zero">Aligned with Singapore PDPA · Malaysia PDPA · MinLaw GenAI Guide</span>
+      <h1>Scrub SG NRIC, MY MyKad &amp; UEN Locally Before Any Contract Touches an LLM.</h1>
+      <p>
+        Test our deterministic reversible PII redactor directly in your browser. Zero server calls, zero cookies, zero tracking.
+        Inspect your browser's Network tab — <strong>not a single character leaves your device.</strong>
+      </p>
+    </section>
+
+    <!-- Live Browser-Only Playground -->
+    <section id="playground" class="card">
+      <div class="toolbar">
+        <div class="controls">
+          <input id="customParties" class="input-inline" type="text" value="Tan Wei Ming, Ahmad Razak" placeholder="Custom party names (comma-separated)" />
+          <label style="font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input id="redactAmounts" type="checkbox" checked /> Redact SGD/MYR/USD amounts
+          </label>
+        </div>
+        <div class="controls">
+          <button id="btnSample" class="btn btn-secondary" type="button">Load SG/MY Contract Sample</button>
+          <button id="btnRedact" class="btn btn-green" type="button">1. Redact Locally</button>
+          <button id="btnUnmask" class="btn btn-primary" type="button">2. Test Local Unmask</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label">
+            <span>Raw Contract Text (Stays on Your Device)</span>
+            <span style="font-weight:400; color:var(--ink-muted);">SG NRIC/FIN · MY MyKad · SG UEN · Email · Phone</span>
+          </label>
+          <textarea id="rawInput"></textarea>
+        </div>
+        <div>
+          <label class="field-label">
+            <span>Safe Output for Cloud LLM (or Unmasked Result)</span>
+            <button id="btnCopy" class="btn btn-secondary" style="padding:4px 10px; font-size:12px;" type="button">Copy Safe Text</button>
+          </label>
+          <textarea id="safeOutput" readonly></textarea>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-box">
+          <div class="k">Total Entities Scrubbed</div>
+          <div class="v" id="statTotal">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">SG NRIC / MY MyKad / UEN</div>
+          <div class="v" id="statGovIds">0 / 0 / 0</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">High-Risk Clauses Found</div>
+          <div class="v" id="statRisks">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Network Bytes Sent</div>
+          <div class="v" style="color:var(--accent);">0 B</div>
+        </div>
+      </div>
+
+      <div id="riskPills" class="pill-row"></div>
+      <div id="auditReceipt" class="receipt">Click "1. Redact Locally" to generate a local SHA-256 redaction audit receipt.</div>
+    </section>
+
+    <!-- Private Deployment Conversion Funnel (SearchAnything /custom pattern) -->
+    <section id="private-deployment" class="funnel">
+      <div class="funnel-grid">
+        <div>
+          <span class="badge-zero" style="margin-bottom:14px;">For SG &amp; MY Boutique Law Firms (3–30 Lawyers) &amp; In-House Legal</span>
+          <h2>Need this wrapped in a Zero-Trust Lawyer Approval Portal on your own server?</h2>
+          <p style="color:var(--ink-muted); font-size:16px;">
+            Don't pay $30k–$300k/yr for closed cloud legal suites. Deploy <strong>Nesthing Enterprise</strong> on your own private single-tenant infrastructure — engineered for Singapore MinLaw GenAI Guidelines and PDPA accountability.
+          </p>
+
+          <ul class="checklist">
+            <li><span class="tick">✓</span><span><strong>Zero-Trust Lawyer HITL Approval Portal</strong> — Token-scrubbing review UI (`192MB RAM` hardened container); AI outputs are physically blocked from delivery until a lawyer signs off.</span></li>
+            <li><span class="tick">✓</span><span><strong>Trusted HMAC Signing Gateway &amp; Approved Lineage</strong> — Full cryptographic audit trail showing who approved what, when, and with what redactions.</span></li>
+            <li><span class="tick">✓</span><span><strong>Hardened Two-Column Legal PDF Parser</strong> — Preserves legal tables as Markdown, blocks encrypted/oversized files cleanly, and runs offline by default.</span></li>
+            <li><span class="tick">✓</span><span><strong>100% Data Sovereignty (BYOK / Private Host)</strong> — Use your own Gemini, Claude, OpenAI, or local Ollama keys. Zero per-seat AI tax.</span></li>
+          </ul>
+
+          <div class="note-banner">
+            <strong>Transparent Licensing:</strong><br/>
+            • <strong>Open Source Core:</strong> $0 (Apache-2.0 CLI + MCP + Offline PDF Parser)<br/>
+            • <strong>Partner / Agency White-Label:</strong> $299/mo (or $2,500/yr) + $99/mo per deployed firm<br/>
+            • <strong>Private Firm Turnkey:</strong> From $3,500 one-time setup + $250/mo SLA<br/>
+            Scoped response within <strong>1 business day (Singapore, UTC+8)</strong> · <a href="mailto:help@nesthing.com"><strong>help@nesthing.com</strong></a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 6px; font-size:20px;">Request White-Label License or Private Deployment</h3>
+          <p style="margin:0 0 18px; font-size:13px; color:var(--ink-muted);">Tell us about your firm or agency. No sales fluff — you speak directly with the architecture team.</p>
+
+          <form id="inquiryForm">
+            <div class="form-group">
+              <label for="firmName">Law Firm / Agency / Company Name</label>
+              <input id="firmName" name="firmName" required placeholder="e.g. Tan &amp; Partners LLC or Apex AI Agency" />
+            </div>
+            <div class="form-group">
+              <label for="workEmail">Work Email</label>
+              <input id="workEmail" name="workEmail" type="email" required placeholder="partner@firm.com.sg" />
+            </div>
+            <div class="form-group">
+              <label for="jurisdiction">Engagement Type &amp; Jurisdiction</label>
+              <select id="jurisdiction" name="jurisdiction">
+                <option value="Tier 1: Partner / AI Agency / MSP White-Label ($299/mo)">Tier 1 — AI Agency / Legal IT MSP White-Label ($299/mo)</option>
+                <option value="Tier 2: SG Boutique Law Firm Turnkey ($3,500+)">Tier 2 — Singapore Boutique Law Firm (3–30 lawyers)</option>
+                <option value="Tier 2: MY Law Firm Turnkey ($3,500+)">Tier 2 — Malaysia Law Firm / Corporate Legal (3–30)</option>
+                <option value="Tier 2: Cross-border SG/MY/APAC Legal Team">Tier 2 — Cross-Border SG / MY / APAC Legal Team</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="useCase">Primary Workflow to Automate Safely</label>
+              <textarea id="useCase" class="sm" rows="3" placeholder="e.g. Commercial lease &amp; MSA risk review with mandatory partner approval before client delivery..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">
+              Send Deployment Inquiry to help@nesthing.com →
+            </button>
+            <p id="formStatus" style="font-size:12px; color:var(--accent); margin:10px 0 0; display:none;"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 <a href="https://nesthing.com">Nesthing</a> — Controlled AI Workflows &amp; Legal Governance (Singapore / Malaysia)</div>
+      <div>Contact: <a href="mailto:help@nesthing.com">help@nesthing.com</a> · Open-Source Core: Apache-2.0</div>
+    </div>
+  </footer>
+
+  <script>
+    // === Pure Client-Side Validators (Zero Network Requests) ===
+    const WEIGHTS = [2, 7, 6, 5, 4, 3, 2];
+    const TABLES = {
+      S: ['J','Z','I','H','G','F','E','D','C','B','A'],
+      T: ['J','Z','I','H','G','F','E','D','C','B','A'],
+      F: ['X','W','U','T','R','Q','P','N','M','L','K'],
+      G: ['X','W','U','T','R','Q','P','N','M','L','K'],
+      M: ['X','W','U','T','R','Q','P','N','J','L','K'],
+    };
+    const OFFSETS = { S: 0, T: 4, F: 0, G: 4, M: 3 };
+    const VALID_PB = new Set([
+      '01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16',
+      '21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36',
+      '37','38','39','40','41','42','43','44','45','46','47','48','49','50','51','52',
+      '53','54','55','56','57','58','59','60','61','62','63','64','65','66','67','68',
+      '71','72','74','75','76','77','78','79','82','83','84','85','86','87','88','89',
+      '90','91','92','93','98','99'
+    ]);
+    const VALID_UEN_TYPES = new Set([
+      'LP','LL','FC','PF','RF','MQ','MM','NB','CC','CS','MB','FM','GS','DP','CP','NR',
+      'CM','CD','MD','HS','VH','CH','MH','CL','XL','CX','HC','RP','TU','TC','FB','FN',
+      'PA','PB','SS','MC','SM','GA','GB','VC'
+    ]);
+    const DAYS_IN_MONTH = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+    function isValidSgNric(v) {
+      const n = String(v || '').trim().toUpperCase();
+      if (!/^[STFGM]\d{7}[A-Z]$/.test(n)) return false;
+      let sum = OFFSETS[n[0]];
+      for (let i = 0; i < 7; i++) sum += Number(n[i + 1]) * WEIGHTS[i];
+      return n[8] === TABLES[n[0]][sum % 11];
+    }
+
+    function isValidMyMykad(v) {
+      const d = String(v || '').replace(/-/g, '').trim();
+      if (!/^\d{12}$/.test(d)) return false;
+      const m = Number(d.slice(2, 4)), day = Number(d.slice(4, 6)), pb = d.slice(6, 8);
+      return m >= 1 && m <= 12 && day >= 1 && day <= DAYS_IN_MONTH[m] && VALID_PB.has(pb);
+    }
+
+    function isValidSgUen(v) {
+      const n = String(v || '').trim().toUpperCase();
+      if (/^(19|20)\d{7}[A-Z]$/.test(n)) return true;
+      if (/^[TSR]\d{2}[A-Z]{2}\d{4}[A-Z]$/.test(n)) return VALID_UEN_TYPES.has(n.slice(3, 5));
+      return false;
+    }
+
+    const RISK_CLAUSES = [
+      { id: 'INDEMNITY', pattern: /\bindemnif(?:y|ication|ies)\b|\bhold harmless\b/i },
+      { id: 'LIABILITY_CAP', pattern: /\blimitation of liability\b|\bconsequential damages\b|\bcap on liability\b/i },
+      { id: 'NON_COMPETE', pattern: /\bnon-?compete\b|\brestraint of trade\b|\bnon-?solicitation\b/i },
+      { id: 'LIQUIDATED_DAMAGES', pattern: /\bliquidated damages\b|\bpenalty clause\b/i },
+      { id: 'SIAC_AIAC_LAW', pattern: /\bgoverning law\b|\barbitration\b|\bSIAC\b|\bAIAC\b/i },
+      { id: 'PDPA_TRANSFER', pattern: /\bPDPA\b|\bpersonal data\b|\bcross-border transfer\b/i },
+    ];
+
+    const SAMPLE_CONTRACT = `MASTER SERVICES AGREEMENT (SINGAPORE / MALAYSIA)
+
+1. Parties
+This Agreement is entered into between Apex Holdings Pte Ltd (ACRA UEN: 202312345K), represented by Managing Director Tan Wei Ming (NRIC: S1234567D, email: tan@apex.sg, tel: +65 9123 4567), and Ahmad Razak (MyKad: 900102-14-5678, tel: +60 12-345 6789) for a total contract value of SGD 180,000.00.
+
+2. Indemnity & Limitation of Liability
+Vendor shall indemnify and hold harmless Client against all third-party claims. Neither party shall be liable for indirect or consequential damages, subject to a cap on liability equal to 100% of fees paid.
+
+3. PDPA & Governing Law
+Any cross-border transfer of personal data shall comply with the Singapore PDPA and Malaysia PDPA. Disputes shall be resolved by SIAC arbitration in Singapore. Guarantor Tan Wei Ming (S1234567D) remains personally bound under Clause 8.`;
+
+    let currentVault = {};
+
+    function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+    async function sha256Hex(text) {
+      if (!window.crypto || !window.crypto.subtle) return 'sha256-unavailable-in-insecure-context';
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function runLocalRedact() {
+      const raw = document.getElementById('rawInput').value.replace(/\u0000/g, '');
+      const parties = document.getElementById('customParties').value
+        .split(',').map((s) => s.trim()).filter(Boolean).sort((a, b) => b.length - a.length);
+      const redactAmounts = document.getElementById('redactAmounts').checked;
+
+      const valueToToken = new Map();
+      const vault = {};
+      const counters = {};
+      const stats = {};
+
+      function tok(val, cat) {
+        const key = `${cat}::${val}`;
+        if (valueToToken.has(key)) return valueToToken.get(key);
+        counters[cat] = (counters[cat] || 0) + 1;
+        const token = `[${cat}_${counters[cat]}]`;
+        valueToToken.set(key, token);
+        vault[token] = val;
+        stats[cat] = (stats[cat] || 0) + 1;
+        return token;
+      }
+
+      let out = raw;
+      for (const p of parties) {
+        out = out.replace(new RegExp(esc(p), 'g'), (m) => tok(m, 'PARTY'));
+      }
+      out = out.replace(/\b([STFGM]\d{7}[A-Z])\b/gi, (m) => isValidSgNric(m) ? tok(m, 'SG_NRIC') : m);
+      out = out.replace(/\b(\d{6}-\d{2}-\d{4}|\d{12})\b/g, (m) => isValidMyMykad(m) ? tok(m, 'MY_MYKAD') : m);
+      out = out.replace(/\b((?:19|20)\d{7}[A-Z]|[TSR]\d{2}[A-Z]{2}\d{4}[A-Z])\b/g, (m) => isValidSgUen(m) ? tok(m, 'SG_UEN') : m);
+      out = out.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, (m) => tok(m, 'EMAIL'));
+      out = out.replace(/(?:\+65[\s-]?\d{4}[\s-]?\d{4}|\+60[\s-]?\d{1,2}[\s-]?\d{3,4}[\s-]?\d{4})\b/g, (m) => tok(m, 'SG_MY_PHONE'));
+      if (redactAmounts) {
+        out = out.replace(/\b(?:SGD|S\$|MYR|RM|USD|US\$)\s?\d{1,3}(?:,\d{3})*(?:\.\d{2})?\b/g, (m) => tok(m, 'AMOUNT'));
+      }
+
+      currentVault = vault;
+      document.getElementById('safeOutput').value = out;
+
+      const total = Object.values(stats).reduce((a, b) => a + b, 0);
+      document.getElementById('statTotal').textContent = String(total);
+      document.getElementById('statGovIds').textContent = `${stats.SG_NRIC || 0} / ${stats.MY_MYKAD || 0} / ${stats.SG_UEN || 0}`;
+
+      const risks = RISK_CLAUSES.filter((c) => c.pattern.test(raw)).map((c) => c.id);
+      document.getElementById('statRisks').textContent = String(risks.length);
+      document.getElementById('riskPills').innerHTML =
+        `<span class="pill pill-ok">Local Vault Ready (${Object.keys(vault).length} keys)</span>` +
+        risks.map((r) => `<span class="pill">⚠ Risk Clause: ${r}</span>`).join('');
+
+      const [inHash, outHash] = await Promise.all([sha256Hex(raw), sha256Hex(out)]);
+      document.getElementById('auditReceipt').textContent = JSON.stringify({
+        mode: 'BROWSER_LOCAL_ONLY',
+        bytesUploaded: 0,
+        timestamp: new Date().toISOString(),
+        inputSha256: inHash,
+        redactedSha256: outHash,
+        entityCounts: stats,
+      }, null, 2);
+    }
+
+    function runLocalUnmask() {
+      let text = document.getElementById('safeOutput').value;
+      const entries = Object.entries(currentVault).sort((a, b) => b[0].length - a[0].length);
+      for (const [token, val] of entries) {
+        text = text.replace(new RegExp(esc(token), 'g'), val);
+      }
+      document.getElementById('safeOutput').value = text;
+    }
+
+    document.getElementById('btnSample').addEventListener('click', () => {
+      document.getElementById('rawInput').value = SAMPLE_CONTRACT;
+      runLocalRedact();
+    });
+    document.getElementById('btnRedact').addEventListener('click', runLocalRedact);
+    document.getElementById('btnUnmask').addEventListener('click', runLocalUnmask);
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('safeOutput').value);
+      const btn = document.getElementById('btnCopy');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy Safe Text'; }, 1400);
+    });
+
+    // Inquiry form (static-safe mailto fallback; can be pointed to n8n/Supabase webhook)
+    document.getElementById('inquiryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const firm = document.getElementById('firmName').value.trim();
+      const email = document.getElementById('workEmail').value.trim();
+      const jurisdiction = document.getElementById('jurisdiction').value;
+      const useCase = document.getElementById('useCase').value.trim();
+      const subject = encodeURIComponent(`[Nesthing Private Deployment] ${firm}`);
+      const body = encodeURIComponent(
+        `Firm / Company: ${firm}\nWork Email: ${email}\nJurisdiction & Size: ${jurisdiction}\n\nWorkflow & Requirements:\n${useCase}\n`
+      );
+      window.location.href = `mailto:help@nesthing.com?subject=${subject}&body=${body}`;
+      const status = document.getElementById('formStatus');
+      status.style.display = 'block';
+      status.textContent = 'Opening your email client addressed to help@nesthing.com. You can also email us directly.';
+    });
+
+    // Initialize with sample contract on first load
+    document.getElementById('rawInput').value = SAMPLE_CONTRACT;
+    runLocalRedact();
+  </script>
+</body>
+</html>

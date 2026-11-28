@@ -1,0 +1,35 @@
+{
+  "name": "nesthing-legal-guard",
+  "version": "0.1.0",
+  "description": "Zero-trust, zero-telemetry open-source Legal AI privacy guard for Singapore & Malaysia (PDPA/PCR): local reversible PII redaction (SG NRIC/FIN, MY MyKad, SG UEN), high-risk clause sampling, deterministic legal PDF parsing, and MCP Server.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "legal-guard": "./bin/legal-guard.mjs",
+    "legal-guard-mcp": "./bin/legal-guard-mcp.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "mcp": "node bin/legal-guard-mcp.mjs"
+  },
+  "keywords": [
+    "legal-ai",
+    "pdpa",
+    "singapore",
+    "malaysia",
+    "nric",
+    "mykad",
+    "uen",
+    "pii-redaction",
+    "mcp-server",
+    "n8n",
+    "hitl",
+    "zero-trust"
+  ]
+}
