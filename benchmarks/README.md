@@ -2,6 +2,8 @@
 
 Reproducible zero-dependency benchmark evaluating `nesthing-legal-guard` against Microsoft Presidio (default configuration) on 60 mixed Chinese-English Singapore & Malaysia legal/financial texts.
 
+> **Baseline Disclosure**: 本次对比对象为微软 Presidio 默认英文镜像（Default English Analyzer，`mcr.microsoft.com/presidio-analyzer:latest`，未加载自定义新马正则规则），以还原企业开箱即用的真实基准。
+
 ## Dataset (`dataset-sg-my.jsonl`)
 
 - **20 `contextual` samples**: `SG_NRIC` (S/T/F/G/M), `MY_MYKAD`, `SG_UEN`, and `BANK_CARD` with realistic bilingual context keywords (`身份证`, `NRIC`, `MyKad`, `K/P`, `UEN`, `ACRA`, `Visa`, `银联`, etc.).

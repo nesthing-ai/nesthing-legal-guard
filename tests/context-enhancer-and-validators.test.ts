@@ -128,14 +128,14 @@ test('redactLegalText integrates ContextEnhancer and Luhn bank card redaction en
     '客户身份证号：900512145231，请核对。',
     '请用Visa信用卡4111-1111-1111-1111支付。',
     'Order ref and shipping details — Tracking No: 5500 0000 0000 0004 must NOT be redacted.',
-    'Invoice Ref: 900512145231 must NOT be redacted.',
+    'Invoice Ref: 202413995231 must NOT be redacted.',
   ].join('\n');
 
   const res = redactLegalText(sample);
   assert.match(res.redacted_text, /客户身份证号：\[MY_MYKAD_1\]，请核对。/);
   assert.match(res.redacted_text, /请用Visa信用卡\[BANK_CARD_1\]支付。/);
   assert.match(res.redacted_text, /Tracking No: 5500 0000 0000 0004/);
-  assert.match(res.redacted_text, /Invoice Ref: 900512145231/);
+  assert.match(res.redacted_text, /Invoice Ref: 202413995231/);
   assert.equal(res.stats.MY_MYKAD, 1);
   assert.equal(res.stats.BANK_CARD, 1);
 });

@@ -76,7 +76,7 @@ function collectValidatedMatches(
 }
 
 export interface DeterministicRecognizerOptions {
-  /** Base confidence score before context enhancement (default: 0.4). */
+  /** Base confidence score before context enhancement (default: 0.65 for national IDs, 0.4 for bank cards). */
   readonly baseScore?: number;
 }
 
@@ -84,7 +84,7 @@ export interface DeterministicRecognizerOptions {
 export function createSgNricRecognizer(
   options: DeterministicRecognizerOptions = {}
 ): Recognizer {
-  const baseScore = options.baseScore ?? 0.4;
+  const baseScore = options.baseScore ?? 0.65;
   return {
     id: 'sg-nric-checksum',
     source: 'jurisdiction_pack',
@@ -105,7 +105,7 @@ export function createSgNricRecognizer(
 export function createSgUenRecognizer(
   options: DeterministicRecognizerOptions = {}
 ): Recognizer {
-  const baseScore = options.baseScore ?? 0.4;
+  const baseScore = options.baseScore ?? 0.65;
   return {
     id: 'sg-uen-checksum',
     source: 'jurisdiction_pack',
@@ -126,7 +126,7 @@ export function createSgUenRecognizer(
 export function createMyMykadRecognizer(
   options: DeterministicRecognizerOptions & { readonly hyphenatedScore?: number } = {}
 ): Recognizer {
-  const baseScore = options.baseScore ?? 0.4;
+  const baseScore = options.baseScore ?? 0.65;
   const hyphenatedScore = options.hyphenatedScore ?? 0.9;
   return {
     id: 'my-mykad-checksum',

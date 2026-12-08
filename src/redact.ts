@@ -259,7 +259,7 @@ export function redactLegalText(inputText: string, options: RedactOptions = {}):
   for (const pack of packs) {
     recognizers.push(createJurisdictionPackRecognizer(pack));
   }
-  recognizers.push(...createCoreChecksumRecognizers({ baseScore: 0.4 }));
+  recognizers.push(...createCoreChecksumRecognizers());
   recognizers.push(emailRecognizer);
   if (redactAmounts) {
     recognizers.push(amountRecognizer);
