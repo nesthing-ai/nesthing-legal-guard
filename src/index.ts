@@ -50,6 +50,23 @@ export {
   isValidLuhn,
 } from './core/validators.ts';
 export type { DeterministicRecognizerOptions } from './core/validators.ts';
+export {
+  MemoryVaultStore,
+  RedisVaultStore,
+} from './vault/store-adapter.ts';
+export type {
+  MemoryVaultStoreOptions,
+  RedisClientStub,
+  RedisVaultStoreOptions,
+  VaultRecord,
+  VaultStoreAdapter,
+} from './vault/store-adapter.ts';
+export {
+  DEFAULT_MAX_BODY_BYTES,
+  DEFAULT_REQUEST_TIMEOUT_MS,
+  createLegalGuardServer,
+} from './server/http-adapter.ts';
+export type { HttpAdapterOptions } from './server/http-adapter.ts';
 export type {
   ApprovalDecision,
   ApprovalGateInput,
