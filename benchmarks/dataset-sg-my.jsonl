@@ -1,0 +1,60 @@
+{"id":"ctx-01","category":"contextual","language":"zh-en","text":"甲方代表人陈志明（新加坡身份证 S8512345I）已签署本保密协议。","entities":[{"type":"SG_NRIC","value":"S8512345I"}]}
+{"id":"ctx-02","category":"contextual","language":"en","text":"The guarantor holds Singapore NRIC No. S9204182D and resides in District 10.","entities":[{"type":"SG_NRIC","value":"S9204182D"}]}
+{"id":"ctx-03","category":"contextual","language":"zh-en","text":"外籍董事工作准证 FIN: F8811223R 已提交 MOM 备案。","entities":[{"type":"SG_NRIC","value":"F8811223R"}]}
+{"id":"ctx-04","category":"contextual","language":"en","text":"Witness identity card (FIN): G9507314Q verified by notary public.","entities":[{"type":"SG_NRIC","value":"G9507314Q"}]}
+{"id":"ctx-05","category":"contextual","language":"zh-en","text":"新入职员工准证号码 M9901055R 需在入职前完成背景核查。","entities":[{"type":"SG_NRIC","value":"M9901055R"}]}
+{"id":"ctx-06","category":"contextual","language":"en","text":"Beneficiary NRIC T0123456G shall receive the trust distribution upon majority.","entities":[{"type":"SG_NRIC","value":"T0123456G"}]}
+{"id":"ctx-07","category":"contextual","language":"zh-en","text":"卖方马来西亚身份证 MyKad: 900101-14-5678，现居吉隆坡。","entities":[{"type":"MY_MYKAD","value":"900101-14-5678"}]}
+{"id":"ctx-08","category":"contextual","language":"en","text":"Purchaser Kad Pengenalan (K/P) 850512105432 is attached to Schedule A.","entities":[{"type":"MY_MYKAD","value":"850512105432"}]}
+{"id":"ctx-09","category":"contextual","language":"zh-en","text":"担保人持有大马卡 791123-07-5123，已于律师楼完成面签。","entities":[{"type":"MY_MYKAD","value":"791123-07-5123"}]}
+{"id":"ctx-10","category":"contextual","language":"en","text":"Director IC No. 920815-01-6789 signed the board resolution in Johor Bahru.","entities":[{"type":"MY_MYKAD","value":"920815-01-6789"}]}
+{"id":"ctx-11","category":"contextual","language":"zh-en","text":"法定代表人国民登记身份证号 880229085211（闰年生日）已核验。","entities":[{"type":"MY_MYKAD","value":"880229085211"}]}
+{"id":"ctx-12","category":"contextual","language":"zh-en","text":"承租方公司 ACRA 统一机构代码 UEN: 201912345A 注册资本 50 万新元。","entities":[{"type":"SG_UEN","value":"201912345A"}]}
+{"id":"ctx-13","category":"contextual","language":"en","text":"The Vendor, registered under Singapore UEN 199804512D, warrants good title.","entities":[{"type":"SG_UEN","value":"199804512D"}]}
+{"id":"ctx-14","category":"contextual","language":"zh-en","text":"有限合伙企业商业注册号 Registration No. T12LL0891K 已完成年度申报。","entities":[{"type":"SG_UEN","value":"T12LL0891K"}]}
+{"id":"ctx-15","category":"contextual","language":"en","text":"Foreign branch ROC S99FC1234B appointed local authorized representatives.","entities":[{"type":"SG_UEN","value":"S99FC1234B"}]}
+{"id":"ctx-16","category":"contextual","language":"zh-en","text":"请将律师费退回至客户 Visa 信用卡卡号 4532-0151-1283-0366。","entities":[{"type":"BANK_CARD","value":"4532-0151-1283-0366"}]}
+{"id":"ctx-17","category":"contextual","language":"en","text":"Escrow disbursement via Mastercard number 5425 2334 3010 9903 is prohibited.","entities":[{"type":"BANK_CARD","value":"5425 2334 3010 9903"}]}
+{"id":"ctx-18","category":"contextual","language":"zh-en","text":"付款方银联银行卡 6221260012345674 已被财务部冻结用于合规审查。","entities":[{"type":"BANK_CARD","value":"6221260012345674"}]}
+{"id":"ctx-19","category":"contextual","language":"en","text":"Debit card PAN 5105105105105100 was flagged in the PDPA audit log.","entities":[{"type":"BANK_CARD","value":"5105105105105100"}]}
+{"id":"ctx-20","category":"contextual","language":"zh-en","text":"受款人持卡人身份证 S7708191G 及关联银行卡号 4916-3829-1047-2817 已登记。","entities":[{"type":"SG_NRIC","value":"S7708191G"},{"type":"BANK_CARD","value":"4916-3829-1047-2817"}]}
+{"id":"bare-01","category":"context_free","language":"en","text":"S8512345I","entities":[{"type":"SG_NRIC","value":"S8512345I"}]}
+{"id":"bare-02","category":"context_free","language":"en","text":"T0411228D","entities":[{"type":"SG_NRIC","value":"T0411228D"}]}
+{"id":"bare-03","category":"context_free","language":"en","text":"G8912037W","entities":[{"type":"SG_NRIC","value":"G8912037W"}]}
+{"id":"bare-04","category":"context_free","language":"en","text":"F9103146U","entities":[{"type":"SG_NRIC","value":"F9103146U"}]}
+{"id":"bare-05","category":"context_free","language":"zh-en","text":"名单：张三 / S8105239E / 李四 / S6810112C","entities":[{"type":"SG_NRIC","value":"S8105239E"},{"type":"SG_NRIC","value":"S6810112C"}]}
+{"id":"bare-06","category":"context_free","language":"en","text":"900101-14-5678","entities":[{"type":"MY_MYKAD","value":"900101-14-5678"}]}
+{"id":"bare-07","category":"context_free","language":"en","text":"830719-08-5112","entities":[{"type":"MY_MYKAD","value":"830719-08-5112"}]}
+{"id":"bare-08","category":"context_free","language":"en","text":"761205-01-5439","entities":[{"type":"MY_MYKAD","value":"761205-01-5439"}]}
+{"id":"bare-09","category":"context_free","language":"zh-en","text":"附件清单：\n- 950318-10-6214\n- 870922-14-5081","entities":[{"type":"MY_MYKAD","value":"950318-10-6214"},{"type":"MY_MYKAD","value":"870922-14-5081"}]}
+{"id":"bare-10","category":"context_free","language":"en","text":"920815105432","entities":[{"type":"MY_MYKAD","value":"920815105432"}],"notes":"Unhyphenated 12-digit MyKad without context keyword"}
+{"id":"bare-11","category":"context_free","language":"en","text":"880412145678","entities":[{"type":"MY_MYKAD","value":"880412145678"}],"notes":"Unhyphenated 12-digit MyKad without context keyword"}
+{"id":"bare-12","category":"context_free","language":"en","text":"202012345H","entities":[{"type":"SG_UEN","value":"202012345H"}]}
+{"id":"bare-13","category":"context_free","language":"en","text":"199508765K","entities":[{"type":"SG_UEN","value":"199508765K"}]}
+{"id":"bare-14","category":"context_free","language":"en","text":"T18LP0042C","entities":[{"type":"SG_UEN","value":"T18LP0042C"}]}
+{"id":"bare-15","category":"context_free","language":"en","text":"R05SS1122M","entities":[{"type":"SG_UEN","value":"R05SS1122M"}]}
+{"id":"bare-16","category":"context_free","language":"zh-en","text":"关联实体列表：201800112W, T19LL0334E","entities":[{"type":"SG_UEN","value":"201800112W"},{"type":"SG_UEN","value":"T19LL0334E"}]}
+{"id":"bare-17","category":"context_free","language":"en","text":"4532-0151-1283-0366","entities":[{"type":"BANK_CARD","value":"4532-0151-1283-0366"}],"notes":"Luhn-valid card without context keyword"}
+{"id":"bare-18","category":"context_free","language":"en","text":"6225881234567898","entities":[{"type":"BANK_CARD","value":"6225881234567898"}],"notes":"Luhn-valid card without context keyword"}
+{"id":"bare-19","category":"context_free","language":"en","text":"5500 1122 3344 5565","entities":[{"type":"BANK_CARD","value":"5500 1122 3344 5565"}],"notes":"Luhn-valid card without context keyword"}
+{"id":"bare-20","category":"context_free","language":"zh-en","text":"Batch: S9204182D | 201912345A | 900101-14-5678","entities":[{"type":"SG_NRIC","value":"S9204182D"},{"type":"SG_UEN","value":"201912345A"},{"type":"MY_MYKAD","value":"900101-14-5678"}]}
+{"id":"adv-01","category":"adversarial_fp","language":"zh-en","text":"发票号 INV-8512345A 与参考号 S8512345A（校验位错误）已作废。","entities":[],"notes":"Invalid NRIC checksum S8512345A"}
+{"id":"adv-02","category":"adversarial_fp","language":"en","text":"Sample NRIC format S1234567Z is a placeholder and fails Mod-11 check.","entities":[],"notes":"Invalid NRIC checksum S1234567Z"}
+{"id":"adv-03","category":"adversarial_fp","language":"zh-en","text":"新加坡高院案件编号 HC/S/2024/001234 已排期聆讯。","entities":[],"notes":"Singapore High Court case number"}
+{"id":"adv-04","category":"adversarial_fp","language":"en","text":"Arbitration Case Ref: SIAC-ARB-2025-881234 filed on 15 Jan 2025.","entities":[],"notes":"SIAC arbitration case reference"}
+{"id":"adv-05","category":"adversarial_fp","language":"en","text":"Kuala Lumpur High Court Suit No. WA-22NCC-456-08/2024.","entities":[],"notes":"Malaysia High Court suit number"}
+{"id":"adv-06","category":"adversarial_fp","language":"zh-en","text":"税务发票号码 INV202513459901（12位但月份13非法）金额已入账。","entities":[],"notes":"12-digit invoice with invalid month 13"}
+{"id":"adv-07","category":"adversarial_fp","language":"en","text":"Batch timestamp 202502301455 (invalid Feb 30 date) archived in S3.","entities":[],"notes":"12-digit timestamp with invalid date 02-30"}
+{"id":"adv-08","category":"adversarial_fp","language":"zh-en","text":"订单流水号 881231-95-0001（州代码95非法，非大马卡号）。","entities":[],"notes":"Hyphenated 6-2-4 with invalid JPN PB code 95"}
+{"id":"adv-09","category":"adversarial_fp","language":"en","text":"Document control code 900229-14-5678 (1990 is not a leap year).","entities":[],"notes":"Hyphenated 6-2-4 with non-leap Feb 29"}
+{"id":"adv-10","category":"adversarial_fp","language":"zh-en","text":"合同总价款为 SGD 1,250,000.00，分三期支付至托管账户。","entities":[],"notes":"Contract monetary amount SGD"}
+{"id":"adv-11","category":"adversarial_fp","language":"en","text":"Liquidated damages capped at MYR 880,500.00 under Clause 14.2.","entities":[],"notes":"Contract monetary amount MYR"}
+{"id":"adv-12","category":"adversarial_fp","language":"zh-en","text":"内部会计科目编码 4532-0151-1283-0360（未通过 Luhn 校验）用于费用分摊。","entities":[],"notes":"16-digit GL code failing Luhn"}
+{"id":"adv-13","category":"adversarial_fp","language":"en","text":"Hardware serial number 9988776655443322 fails Luhn validation.","entities":[],"notes":"16-digit serial failing Luhn"}
+{"id":"adv-14","category":"adversarial_fp","language":"zh-en","text":"旧版测试注册号 T12ZZ0891K（ZZ 非合法 UEN 机构类型）已停用。","entities":[],"notes":"Invalid UEN entity type ZZ"}
+{"id":"adv-15","category":"adversarial_fp","language":"en","text":"Historical archive code 189912345A predates modern ACRA UEN format.","entities":[],"notes":"Invalid UEN century prefix 18"}
+{"id":"adv-16","category":"adversarial_fp","language":"zh-en","text":"物流运单号 1234567890123456 与 0000000000000000 均为测试占位符。","entities":[],"notes":"Uniform/non-Luhn 16-digit numbers"}
+{"id":"adv-17","category":"adversarial_fp","language":"en","text":"ISO date range 2024-01-15 to 2025-12-08 governs the SLA measurement period.","entities":[],"notes":"Standard ISO date strings"}
+{"id":"adv-18","category":"adversarial_fp","language":"zh-en","text":"采购单编号 PO-2025-0918-4421 对应发票总计 RM 320,000.00。","entities":[],"notes":"PO number and RM amount"}
+{"id":"adv-19","category":"adversarial_fp","language":"en","text":"Case docket 2024-04-31-14-1234 contains an invalid calendar day (Apr 31).","entities":[],"notes":"Invalid April 31 date string"}
+{"id":"adv-20","category":"adversarial_fp","language":"zh-en","text":"财务凭证号 GL-202500123456 与税率 9% 不涉及任何个人敏感信息。","entities":[],"notes":"GL voucher number and GST rate"}
