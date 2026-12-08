@@ -1,3 +1,4 @@
+import { ContextEnhancer } from './core/context-enhancer.ts';
 import type {
   Operator,
   OperatorContext,
@@ -6,6 +7,7 @@ import type {
   RecognizerResult,
   RecognizerSource,
 } from './core/types.ts';
+import { createCoreChecksumRecognizers } from './core/validators.ts';
 import { DEFAULT_JURISDICTIONS, resolveJurisdictionPacks } from './packs/index.ts';
 import { computePolicyHash, createAuditReceipt, sha256Hex } from './receipt.ts';
 import type {
@@ -27,6 +29,9 @@ const EMAIL_PATTERN = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 
 const AMOUNT_PATTERN =
   /(?:(?:\b(?:USD|GBP|EUR|SGD|MYR|AUD|CAD|RM)\b|(?<![A-Za-z])(?:US|S|A|C)?\$|£|€)\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?(?:\s?(?:million|billion|thousand|mn|bn|[MBK]))?)\b/gi;
+
+const MIN_REDACTION_SCORE = 0.5;
+const defaultContextEnhancer = new ContextEnhancer();
 
 const SOURCE_PRIORITY: Record<RecognizerSource, number> = {
   custom_party: 5,
@@ -254,6 +259,7 @@ export function redactLegalText(inputText: string, options: RedactOptions = {}):
   for (const pack of packs) {
     recognizers.push(createJurisdictionPackRecognizer(pack));
   }
+  recognizers.push(...createCoreChecksumRecognizers({ baseScore: 0.4 }));
   recognizers.push(emailRecognizer);
   if (redactAmounts) {
     recognizers.push(amountRecognizer);
@@ -263,7 +269,10 @@ export function redactLegalText(inputText: string, options: RedactOptions = {}):
   for (const recognizer of recognizers) {
     rawFindings.push(...recognizer.analyze(clean));
   }
-  const resolvedFindings = resolveConflicts(rawFindings);
+  const enhancedFindings = defaultContextEnhancer
+    .enhance(clean, rawFindings)
+    .filter((finding) => finding.score >= MIN_REDACTION_SCORE);
+  const resolvedFindings = resolveConflicts(enhancedFindings);
   const operated = tokenizeOperator.apply({
     cleanText: clean,
     results: resolvedFindings,

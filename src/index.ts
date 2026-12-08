@@ -28,6 +28,28 @@ export {
   usUkPack,
 } from './packs/us-uk.ts';
 export { DEFAULT_JURISDICTIONS, resolveJurisdictionPacks } from './packs/index.ts';
+export {
+  ContextEnhancer,
+  DEFAULT_CONTEXT_BASE_SCORE,
+  DEFAULT_CONTEXT_BOOSTED_SCORE,
+  DEFAULT_CONTEXT_KEYWORDS,
+  DEFAULT_CONTEXT_WINDOW_CHARS,
+  enhanceWithContext,
+  extractContextWindow,
+  matchKeywordInWindow,
+  normalizeContextText,
+} from './core/context-enhancer.ts';
+export type { ContextEnhancerOptions, ContextWindow } from './core/context-enhancer.ts';
+export {
+  createBankCardRecognizer,
+  createCoreChecksumRecognizers,
+  createMyMykadRecognizer,
+  createSgNricRecognizer,
+  createSgUenRecognizer,
+  isValidBankCard,
+  isValidLuhn,
+} from './core/validators.ts';
+export type { DeterministicRecognizerOptions } from './core/validators.ts';
 export type {
   ApprovalDecision,
   ApprovalGateInput,
