@@ -8,12 +8,19 @@ Node.js `>=22.18.0` native TypeScript. Zero `npm` runtime dependencies. Built to
 
 ## Benchmark: `nesthing-legal-guard` vs. Microsoft Presidio
 
-Evaluated on 60 mixed Chinese-English SG/MY legal & financial texts (`20` contextual, `20` context-free, `20` adversarial false-positive traps). See [benchmarks/RESULTS.md](./benchmarks/RESULTS.md) and [benchmarks/README.md](./benchmarks/README.md) (Presidio baseline: default English image without custom SG/MY regex rules).
+Evaluated on 60 mixed Chinese-English SG/MY legal & financial texts (`20` contextual, `20` context-free, `20` adversarial false-positive traps). See [benchmarks/RESULTS.md](./benchmarks/RESULTS.md) and [benchmarks/README.md](./benchmarks/README.md).
+
+> **Baseline note:** Microsoft Presidio includes built-in `SG_NRIC_FIN` and `SG_UEN` recognizers, but its default English Docker image lacks native Malaysian `MyKad` support and was tested without custom SG/MY regex tuning.
 
 | Engine | Precision | Recall | Adversarial FPR | P99 Latency | Runtime |
 | :--- | ---: | ---: | ---: | ---: | :--- |
 | **nesthing-legal-guard (`sg-my`)** | **100.0%** | **93.5%** | **0.0% (0/20)** | **0.880 ms** | Node.js `>=22.18` (0 deps, 60.8 MB RSS) |
 | Microsoft Presidio (default) | 27.1% | 50.0% | 75.0% (15/20) | 604.573 ms | Docker Python / spaCy |
+
+### Why Teams Use It Beyond Regex
+- **Sub-Millisecond Inline Gateway (~687x faster P99):** Zero npm runtime dependencies and `0.880 ms` P99 latency (`60.8 MB` RSS), suitable for synchronous pre-LLM gating inside a firm's trust boundary without Python/spaCy containers.
+- **End-to-End Compliance Loop:** Combines deterministic `local_vault` tokenization/rehydration, tamper-evident SHA-256/HMAC audit receipts, and a fail-closed HITL release gate—workflow controls that standalone PII detection libraries do not provide out of the box.
+- **Complementary to Probabilistic NER:** Focuses on high-confidence structured/checksummed identifiers and explicit `customParties`, rather than replacing probabilistic NER for free-text names or addresses.
 
 ---
 

@@ -1,17 +1,25 @@
-# Security Policy & Zero-Telemetry Guarantee
+# Security Policy
 
-## Zero-Telemetry Commitment
+## Supported Versions
 
-`nesthing-legal-guard` (CLI and MCP Server) makes **zero outbound network requests** — no analytics, no crash reporting, no DNS beacons, and no telemetry. Every Singapore NRIC/FIN, Malaysia MyKad, and Singapore ACRA UEN checksum validation and reversible placeholder redaction executes strictly in local memory.
-
-The standalone Dockerized `pdf-parser/` runs **100% offline by default**; Vision OCR is only invoked if you explicitly configure `GEMINI_API_KEY` in your own environment.
+| Version | Supported |
+| :--- | :--- |
+| `1.x` | Yes |
 
 ## Reporting a Vulnerability
 
-Please **do not** open a public GitHub issue for security vulnerabilities or PII bypass vectors.
+If you discover a redaction bypass, cryptographic verification flaw, or fail-open edge case in `nesthing-legal-guard`:
 
-Email **[help@nesthing.com](mailto:help@nesthing.com)** with:
-1. A minimal synthetic reproduction (never send real NRIC/MyKad or confidential client contracts).
-2. Expected vs. actual behavior.
+1. **Do not open a public GitHub issue** with live client data or unpatched exploit details.
+2. Report privately via GitHub Security Advisories (**Security → Report a vulnerability**) or email **security@nesthing.com** with:
+   - Affected file/function and Node.js version
+   - Minimal synthetic reproduction case (never include real PII or confidential client documents)
+   - Expected fail-closed behavior vs. observed behavior
 
-We acknowledge vulnerability reports within **1 business day (Singapore, UTC+8)**.
+We aim to acknowledge reports within 48 hours and publish a regression test with every fix.
+
+## Threat Model Scope
+
+`nesthing-legal-guard` is a deterministic pre/post-flight guardrail:
+- **In scope**: structured PII/entity redaction, checksummed government/bank IDs, case/whitespace-resilient custom party matching, tamper-evident audit receipts, and fail-closed HITL release gating.
+- **Out of scope**: probabilistic NER over arbitrary unstructured prose, OCR/PDF binary parsing, and secret storage/KMS lifecycle management for `local_vault` and HMAC signing secrets.

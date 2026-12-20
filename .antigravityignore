@@ -1,0 +1,54 @@
+# Dependencies & Lockfiles
+node_modules/
+.pnpm-store/
+vendor/
+venv/
+.venv/
+__pycache__/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lockb
+Cargo.lock
+poetry.lock
+
+# Build Outputs & Caches
+.next/
+dist/
+build/
+out/
+.turbo/
+.vercel/
+.cache/
+.astro/
+coverage/
+
+# Large Media, 3D Models & Binary Assets
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.bin
+*.hdr
+*.exr
+*.webp
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.mov
+*.zip
+*.tar.gz
+*.pdf
+*.sqlite
+*.db
+
+# Logs, Temp & Environment
+*.log
+npm-debug.log*
+.env
+.env.*
+.DS_Store
+Thumbs.db
+tmp/
+temp/
