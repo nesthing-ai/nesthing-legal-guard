@@ -32,6 +32,11 @@
   1. 构建 50–100 条新马中英混排法律/财务测试集（含至少 30% 易混淆发票号/案号等对抗性干扰项）。
   2. 输出可复现脚本及对比表：Precision / Recall / 误报率 / P99 延迟 / 内存占用。
 
+### [x] Task 1.5: 2026-12-20 完整 Phase 1 功能入库与叙事纠偏（commit `0ee968e`）
+- 交付物：
+  1. 推送 `src/packs/`（`sg-my`、`us-uk`）、`src/receipt.ts`、`src/hitl-gate.ts` 与 32 项单元测试（含 `redteam.test.ts`、`receipt-and-gate.test.ts`、`us-uk.test.ts`）至 `origin/main`。
+  2. README 补充严谨基线说明（Presidio 已内置 `SG_NRIC_FIN` 与 `SG_UEN`，原生缺失 `MyKad`），并将核心壁垒聚焦于 **0.880ms 零依赖本地网关 + SHA-256/HMAC 审计回执 + Fail-Closed HITL 门禁**。
+
 ---
 
 ## Phase 2: Production-Ready（跨过受监管企业正式采购门槛）
