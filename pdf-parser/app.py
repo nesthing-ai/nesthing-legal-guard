@@ -11,10 +11,14 @@ Features:
   - Optional Vision OCR fallback for scanned legal pages (disabled by default for 100% offline use)
 """
 
+import base64
 import hashlib
+import hmac
 import io
+import json
 import os
-from typing import List, Optional
+import time
+from typing import Any, Dict, List, Optional
 
 import fitz  # PyMuPDF
 import pdfplumber
@@ -33,6 +37,10 @@ app = FastAPI(title="Nesthing Legal Guard — Hardened PDF Parser", version="0.1
 MAX_PDF_PAGES = int(os.getenv("MAX_PDF_PAGES", "40"))
 MAX_FILE_BYTES = int(os.getenv("MAX_PDF_BYTES", str(20 * 1024 * 1024)))
 PARSER_API_TOKEN = os.getenv("LEGAL_GUARD_PARSER_TOKEN", "")
+WAG_SIGNING_SECRET = os.getenv("LEGAL_GUARD_WAG_SECRET", "")
+WAG_STRICT_MODE = os.getenv("LEGAL_GUARD_WAG_STRICT", "false").lower() == "true"
+WAG_EXPECTED_AUDIENCE = "legal-guard:pdf-parser"
+WAG_REQUIRED_SCOPE = "pdf:parse"
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_VISION_MODEL = os.getenv("LEGAL_GUARD_OCR_MODEL", "gemini-2.5-flash")
 
@@ -46,12 +54,92 @@ def clean_text(value: str) -> str:
     return (value or "").replace("\x00", "").strip()
 
 
-def verify_token(authorization: Optional[str], x_api_key: Optional[str]) -> None:
-    if not PARSER_API_TOKEN:
-        return
+def _b64url_decode(segment: str) -> bytes:
+    padding = "=" * (-len(segment) % 4)
+    return base64.urlsafe_b64decode(segment + padding)
+
+
+def verify_wag_token(raw_token: str) -> Dict[str, Any]:
+    """Fail-closed verifier for Nesthing Legal Guard WAG workload tokens (`nlg_wag_...`)."""
+    if not WAG_SIGNING_SECRET or len(WAG_SIGNING_SECRET) < 16:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "WAG_NOT_CONFIGURED", "message": "LEGAL_GUARD_WAG_SECRET is not configured."},
+        )
+
+    body = raw_token[len("nlg_wag_"):]
+    parts = body.split(".")
+    if len(parts) != 3:
+        raise HTTPException(status_code=401, detail={"code": "WAG_MALFORMED", "message": "Malformed WAG token."})
+
+    header_b64, payload_b64, sig_b64 = parts
+    signing_input = f"{header_b64}.{payload_b64}".encode("utf-8")
+    expected_sig = base64.urlsafe_b64encode(
+        hmac.new(WAG_SIGNING_SECRET.encode("utf-8"), signing_input, hashlib.sha256).digest()
+    ).rstrip(b"=").decode("utf-8")
+
+    if not hmac.compare_digest(sig_b64, expected_sig):
+        raise HTTPException(status_code=401, detail={"code": "WAG_BAD_SIGNATURE", "message": "Invalid WAG token signature."})
+
+    try:
+        header = json.loads(_b64url_decode(header_b64).decode("utf-8"))
+        payload = json.loads(_b64url_decode(payload_b64).decode("utf-8"))
+    except Exception:
+        raise HTTPException(status_code=401, detail={"code": "WAG_MALFORMED_JSON", "message": "Invalid WAG token JSON."})
+
+    if header.get("alg") != "HS256" or header.get("typ") != "wag+jwt":
+        raise HTTPException(status_code=401, detail={"code": "WAG_UNSUPPORTED_HEADER", "message": "Unsupported WAG header."})
+
+    now = int(time.time())
+    exp = payload.get("exp")
+    if not isinstance(exp, (int, float)) or now >= exp:
+        raise HTTPException(status_code=401, detail={"code": "WAG_EXPIRED", "message": "WAG workload token has expired."})
+
+    if payload.get("aud") != WAG_EXPECTED_AUDIENCE:
+        raise HTTPException(
+            status_code=403,
+            detail={"code": "WAG_AUDIENCE_MISMATCH", "message": f"Expected audience '{WAG_EXPECTED_AUDIENCE}'."},
+        )
+
+    scopes = str(payload.get("scope", "")).split()
+    if WAG_REQUIRED_SCOPE not in scopes:
+        raise HTTPException(
+            status_code=403,
+            detail={"code": "WAG_INSUFFICIENT_SCOPE", "message": f"Missing required scope '{WAG_REQUIRED_SCOPE}'."},
+        )
+
+    act = payload.get("act") or {}
+    return {
+        "auth_mode": "wag_workload_token",
+        "agent_id": payload.get("sub"),
+        "jti": payload.get("jti"),
+        "human_principal": act.get("human_principal"),
+        "tenant_id": act.get("tenant_id"),
+        "request_id": act.get("request_id"),
+        "delegation_depth": act.get("delegation_depth", 0),
+    }
+
+
+def verify_token(authorization: Optional[str], x_api_key: Optional[str]) -> Optional[Dict[str, Any]]:
     token = (authorization or "").replace("Bearer ", "").strip() or (x_api_key or "").strip()
-    if token != PARSER_API_TOKEN:
+
+    # 1. WAG short-lived workload token (preferred, highest security)
+    if token.startswith("nlg_wag_"):
+        return verify_wag_token(token)
+
+    # 2. Strict WAG mode forbids static parser tokens completely
+    if WAG_STRICT_MODE or (WAG_SIGNING_SECRET and not PARSER_API_TOKEN):
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "WAG_TOKEN_REQUIRED", "message": "Short-lived WAG workload token (nlg_wag_...) required."},
+        )
+
+    # 3. Legacy static token fallback (only when WAG_STRICT_MODE is false)
+    if not PARSER_API_TOKEN:
+        return None
+    if not hmac.compare_digest(token, PARSER_API_TOKEN):
         raise HTTPException(status_code=401, detail={"code": "UNAUTHORIZED", "message": "Invalid parser token."})
+    return {"auth_mode": "legacy_static_token"}
 
 
 def table_to_markdown(rows: List[List[Optional[str]]]) -> str:
@@ -186,9 +274,12 @@ async def parse_uploaded_pdf(
     authorization: Optional[str] = Header(default=None),
     x_api_key: Optional[str] = Header(default=None),
 ):
-    verify_token(authorization, x_api_key)
+    workload_audit = verify_token(authorization, x_api_key)
     pdf_bytes = await file.read()
-    return parse_pdf_bytes(pdf_bytes, filename=file.filename)
+    result = parse_pdf_bytes(pdf_bytes, filename=file.filename)
+    if workload_audit:
+        result["workload_audit"] = workload_audit
+    return result
 
 
 @app.post("/v1/parse/local-path")
@@ -197,9 +288,12 @@ async def parse_local_pdf(
     authorization: Optional[str] = Header(default=None),
     x_api_key: Optional[str] = Header(default=None),
 ):
-    verify_token(authorization, x_api_key)
+    workload_audit = verify_token(authorization, x_api_key)
     if not os.path.isfile(req.file_path):
         raise HTTPException(status_code=404, detail={"code": "FILE_NOT_FOUND", "message": "Local PDF file not found."})
     with open(req.file_path, "rb") as f:
         pdf_bytes = f.read()
-    return parse_pdf_bytes(pdf_bytes, filename=os.path.basename(req.file_path), expected_sha256=req.expected_sha256)
+    result = parse_pdf_bytes(pdf_bytes, filename=os.path.basename(req.file_path), expected_sha256=req.expected_sha256)
+    if workload_audit:
+        result["workload_audit"] = workload_audit
+    return result

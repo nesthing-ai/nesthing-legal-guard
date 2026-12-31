@@ -14,6 +14,31 @@ export {
 } from './hitl-gate.ts';
 export type { ReleaseEligibilityOptions } from './hitl-gate.ts';
 export {
+  LEGAL_WAG_AUDIENCES,
+  LEGAL_WAG_DEFAULT_TTL_SECONDS,
+  LEGAL_WAG_ISSUER,
+  LEGAL_WAG_MAX_DELEGATION_DEPTH,
+  LEGAL_WAG_MAX_TTL_SECONDS,
+  LEGAL_WAG_MIN_TTL_SECONDS,
+  LEGAL_WAG_PREFIX,
+  LEGAL_WAG_SCOPES,
+  WorkloadRevocationList,
+  delegateLegalWorkloadToken,
+  mintLegalWorkloadToken,
+  verifyLegalWorkloadToken,
+} from './workload-token.ts';
+export type {
+  DelegateLegalWorkloadInput,
+  LegalWorkloadActor,
+  LegalWorkloadAudience,
+  LegalWorkloadPayload,
+  LegalWorkloadScope,
+  MintLegalWorkloadInput,
+  MintLegalWorkloadResult,
+  VerifyLegalWorkloadOptions,
+  VerifyLegalWorkloadResult,
+} from './workload-token.ts';
+export {
   createSgMyPack,
   isValidMyMykad,
   isValidSgNric,

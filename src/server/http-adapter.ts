@@ -6,9 +6,24 @@ import { redactLegalText, rehydrateLegalText } from '../redact.ts';
 import type { AuditReceipt, RedactOptions, RedactionResult } from '../types.ts';
 import { MemoryVaultStore } from '../vault/store-adapter.ts';
 import type { VaultStoreAdapter } from '../vault/store-adapter.ts';
+import {
+  verifyLegalWorkloadToken,
+  WorkloadRevocationList,
+  type LegalWorkloadAudience,
+  type LegalWorkloadPayload,
+  type LegalWorkloadScope,
+} from '../workload-token.ts';
 
 export const DEFAULT_MAX_BODY_BYTES = 1024 * 1024; // 1 MiB
 export const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
+
+export interface WorkloadAuthConfig {
+  readonly signingSecret: string;
+  readonly audience?: LegalWorkloadAudience;
+  readonly revocationList?: WorkloadRevocationList;
+  /** When true (default when workloadAuth is provided), all mutating routes require a valid WAG token. */
+  readonly requireAuth?: boolean;
+}
 
 export interface HttpAdapterOptions {
   readonly vaultStore?: VaultStoreAdapter;
@@ -17,6 +32,8 @@ export interface HttpAdapterOptions {
   readonly defaultTtlMs?: number;
   readonly redactFn?: (inputText: string, options?: RedactOptions) => RedactionResult;
   readonly rehydrateFn?: (redactedText: string, localVault: Record<string, string>) => string;
+  /** Optional WAG-aligned short-lived workload token enforcement (fail-closed when configured). */
+  readonly workloadAuth?: WorkloadAuthConfig;
 }
 
 class HttpRequestError extends Error {
@@ -268,6 +285,43 @@ export function createLegalGuardServer(options: HttpAdapterOptions = {}): Server
   const requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
   const redactFn = options.redactFn ?? redactLegalText;
   const rehydrateFn = options.rehydrateFn ?? rehydrateLegalText;
+  const workloadAuth = options.workloadAuth;
+
+  const enforceWorkloadScope = (
+    req: IncomingMessage,
+    requiredScope: LegalWorkloadScope
+  ): Record<string, string> => {
+    if (!workloadAuth || workloadAuth.requireAuth === false) {
+      return {};
+    }
+    const authHeader = String(req.headers.authorization || '').trim();
+    if (!authHeader.toLowerCase().startsWith('bearer ')) {
+      throw new HttpRequestError(
+        401,
+        'WAG_TOKEN_REQUIRED',
+        'Missing Authorization: Bearer nlg_wag_... workload token.'
+      );
+    }
+    const rawToken = authHeader.slice(7).trim();
+    const verified = verifyLegalWorkloadToken(rawToken, workloadAuth.signingSecret, {
+      expectedAudience: workloadAuth.audience ?? 'legal-guard:http-adapter',
+      requiredScope,
+      revocationList: workloadAuth.revocationList,
+    });
+    if (!verified.valid) {
+      const status =
+        verified.code === 'WAG_INSUFFICIENT_SCOPE' || verified.code === 'WAG_AUDIENCE_MISMATCH'
+          ? 403
+          : 401;
+      throw new HttpRequestError(status, verified.code, verified.error);
+    }
+    const p: LegalWorkloadPayload = verified.payload;
+    return {
+      'X-Nesthing-Agent-Id': p.sub,
+      'X-Nesthing-Token-Jti': p.jti,
+      'X-Nesthing-Human-Principal': p.act.human_principal,
+    };
+  };
 
   return http.createServer(async (req, res) => {
     try {
@@ -310,6 +364,7 @@ export function createLegalGuardServer(options: HttpAdapterOptions = {}): Server
       }
 
       if (pathname === '/v1/redact') {
+        const auditHeaders = enforceWorkloadScope(req, 'redact:execute');
         const body = await readJsonBody(req, maxBodyBytes, requestTimeoutMs);
         if (typeof body.text !== 'string') {
           throw new HttpRequestError(400, 'INVALID_INPUT', 'Field "text" must be a string');
@@ -349,12 +404,13 @@ export function createLegalGuardServer(options: HttpAdapterOptions = {}): Server
             detected_risk_clauses: result.detected_risk_clauses,
             audit_receipt: result.audit_receipt,
           },
-          { 'X-Vault-Id': vaultId }
+          { 'X-Vault-Id': vaultId, ...auditHeaders }
         );
         return;
       }
 
       if (pathname === '/v1/rehydrate') {
+        const auditHeaders = enforceWorkloadScope(req, 'rehydrate:execute');
         const body = await readJsonBody(req, maxBodyBytes, requestTimeoutMs);
         if (typeof body.redacted_text !== 'string') {
           throw new HttpRequestError(
@@ -405,10 +461,15 @@ export function createLegalGuardServer(options: HttpAdapterOptions = {}): Server
           }
         }
 
-        sendJson(res, 200, {
-          vault_id: vaultId,
-          text,
-        });
+        sendJson(
+          res,
+          200,
+          {
+            vault_id: vaultId,
+            text,
+          },
+          { 'X-Vault-Id': vaultId, ...auditHeaders }
+        );
         return;
       }
 
@@ -631,7 +692,11 @@ if (isMainModule()) {
   const port = Number.parseInt(process.env.PORT ?? '8080', 10);
   const host = process.env.HOST ?? '0.0.0.0';
   const vaultStore = new MemoryVaultStore();
-  const server = createLegalGuardServer({ vaultStore });
+  const wagSecret = process.env.LEGAL_GUARD_WAG_SECRET?.trim();
+  const server = createLegalGuardServer({
+    vaultStore,
+    ...(wagSecret ? { workloadAuth: { signingSecret: wagSecret, requireAuth: true } } : {}),
+  });
 
   server.listen(port, host, () => {
     process.stdout.write(
